@@ -22,6 +22,46 @@ cache_memory_size_gb = 1
 # Langfuse Helm Chart
 langfuse_chart_version = "1.5.14"
 
+# ClickHouse overrides (Bitnami clickhouse subchart 8.0.5 / ClickHouse 25.2.1 in chart 1.5.14).
+#
+# Why: ClickHouse keeps its own system log tables (trace_log, metric_log, ...) forever by
+# default. By Dec 2026 they were ~11 GiB of the 16 GiB data disk vs ~4 GiB of real Langfuse
+# data. The disk filled around 2026-10-19, ClickHouse went into a merge/fetch retry loop,
+# and its stderr (all tagged ERROR by GKE) drove ~400 GiB/day of Cloud Logging ingestion
+# (~$6k/month in Nov 2026).
+#
+# - logLevel: the chart renders this into <logger><level>; "information" is the chart default.
+# - extraOverrides: mounted as conf.d/extra-configmap; adds a TTL per system log table.
+#   After rollout, ClickHouse may rename an existing system table to <name>_0 because its
+#   definition changed. Drop those manually on every replica.
+#
+# Disk size is deliberately NOT set here. persistence.size lives in the StatefulSet's
+# volumeClaimTemplates, which Kubernetes treats as immutable: changing it makes the helm
+# upgrade fail unless the StatefulSet is first deleted with --cascade=orphan. The template
+# still says the chart default (8Gi). The PVCs were grown by hand to 16Gi earlier, then to
+# 32Gi on 2026-12-05 (ENG-2894). Changing the template never resizes existing PVCs, so
+# resize them with `kubectl patch pvc`.
+additional_helm_values = [
+  <<-EOT
+  clickhouse:
+    logLevel: warning
+    extraOverrides: |
+      <clickhouse>
+        <!-- High-volume diagnostic tables: keep 7 days -->
+        <trace_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></trace_log>
+        <metric_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></metric_log>
+        <asynchronous_metric_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></asynchronous_metric_log>
+        <text_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></text_log>
+        <latency_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></latency_log>
+        <opentelemetry_span_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></opentelemetry_span_log>
+        <processors_profile_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></processors_profile_log>
+        <!-- Small but useful for debugging: keep 30 days -->
+        <query_log><ttl>event_date + INTERVAL 30 DAY DELETE</ttl></query_log>
+        <part_log><ttl>event_date + INTERVAL 30 DAY DELETE</ttl></part_log>
+      </clickhouse>
+  EOT
+]
+
 # EE license key — value is sourced from GCP Secret Manager (see secrets.tf /
 # ee_license_key_secret_name output), not stored here. Push the real key with:
 #   gcloud secrets versions add <ee_license_key_secret_name> --data-file=-
