@@ -143,3 +143,20 @@ variable "create_dns_zone" {
   type        = bool
   default     = true
 }
+
+variable "alert_notification_channels" {
+  description = "Cloud Monitoring notification channels (projects/<project>/notificationChannels/<id>) that Langfuse alert policies notify. Leave empty to create no alert policies."
+  type        = list(string)
+  default     = []
+}
+
+variable "volume_utilization_alert_threshold" {
+  description = "Fraction (0-1) of a ClickHouse or ZooKeeper data volume in use that triggers an alert after 15 minutes."
+  type        = number
+  default     = 0.8
+
+  validation {
+    condition     = var.volume_utilization_alert_threshold > 0 && var.volume_utilization_alert_threshold < 1
+    error_message = "volume_utilization_alert_threshold must be between 0 and 1 (exclusive)."
+  }
+}

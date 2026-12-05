@@ -35,16 +35,25 @@ langfuse_chart_version = "1.5.14"
 #   After rollout, ClickHouse may rename an existing system table to <name>_0 because its
 #   definition changed. Drop those manually on every replica.
 #
-# Disk size is deliberately NOT set here. persistence.size lives in the StatefulSet's
-# volumeClaimTemplates, which Kubernetes treats as immutable: changing it makes the helm
-# upgrade fail unless the StatefulSet is first deleted with --cascade=orphan. The template
-# still says the chart default (8Gi). The PVCs were grown by hand to 16Gi earlier, then to
-# 32Gi on 2026-12-05 (ENG-2894). Changing the template never resizes existing PVCs, so
-# resize them with `kubectl patch pvc`.
+# - persistence.size: matches the live PVCs. They were grown by hand from 8Gi to 16Gi earlier,
+#   then to 32Gi on 2026-12-05 (ENG-2894). The chart default is 8Gi.
+#   persistence.size lives in the StatefulSet's volumeClaimTemplates, which Kubernetes treats
+#   as immutable. Whenever this value changes:
+#     1. Grow the live PVCs first:
+#        kubectl -n primus-langfuse patch pvc data-langfuse-clickhouse-shard0-<0|1|2> \
+#          -p '{"spec":{"resources":{"requests":{"storage":"<size>"}}}}'
+#        (changing the template never resizes existing PVCs)
+#     2. Immediately before `terraform apply`:
+#        kubectl -n primus-langfuse delete sts langfuse-clickhouse-shard0 --cascade=orphan
+#        (the pods keep running; the helm upgrade recreates the StatefulSet and adopts them)
+#   Skipping step 2 makes the helm upgrade fail with "spec: Forbidden: updates to statefulset
+#   spec for fields other than ...".
 additional_helm_values = [
   <<-EOT
   clickhouse:
     logLevel: warning
+    persistence:
+      size: 32Gi
     extraOverrides: |
       <clickhouse>
         <!-- High-volume diagnostic tables: keep 7 days -->
@@ -60,6 +69,12 @@ additional_helm_values = [
         <part_log><ttl>event_date + INTERVAL 30 DAY DELETE</ttl></part_log>
       </clickhouse>
   EOT
+]
+
+# Alerting (monitoring.tf). Pages when a ClickHouse or ZooKeeper data volume stays above
+# 80% for 15 minutes. Channel: "Rootly" (webhook_basicauth) in ringed-cell-357023.
+alert_notification_channels = [
+  "projects/ringed-cell-357023/notificationChannels/8606230538427822459",
 ]
 
 # EE license key — value is sourced from GCP Secret Manager (see secrets.tf /
