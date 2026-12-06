@@ -62,7 +62,6 @@ additional_helm_values = [
         <asynchronous_metric_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></asynchronous_metric_log>
         <text_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></text_log>
         <latency_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></latency_log>
-        <opentelemetry_span_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></opentelemetry_span_log>
         <processors_profile_log><ttl>event_date + INTERVAL 7 DAY DELETE</ttl></processors_profile_log>
         <!-- Small but useful for debugging: keep 30 days -->
         <query_log><ttl>event_date + INTERVAL 30 DAY DELETE</ttl></query_log>
