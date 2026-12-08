@@ -11,9 +11,9 @@ kubernetes_namespace = "primus-langfuse"
 subnetwork_cidr      = "10.0.0.0/16"
 
 # Database Configuration
-database_instance_tier              = "db-perf-optimized-N-2"
+database_instance_tier              = "db-custom-2-7680"
 database_instance_availability_type = "REGIONAL"
-database_instance_edition           = "ENTERPRISE_PLUS"
+database_instance_edition           = "ENTERPRISE"
 
 # Cache Configuration
 cache_tier           = "STANDARD_HA"

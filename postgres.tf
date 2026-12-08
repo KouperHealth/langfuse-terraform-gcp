@@ -9,9 +9,15 @@ resource "google_sql_database_instance" "this" {
     availability_type           = var.database_instance_availability_type
     deletion_protection_enabled = var.deletion_protection # Applies setting on GCP level
 
+    # Data cache is an Enterprise Plus feature; it must be off on Enterprise.
+    data_cache_config {
+      data_cache_enabled = var.database_instance_edition == "ENTERPRISE_PLUS"
+    }
+
     backup_configuration {
       enabled                        = var.database_backup_enabled
       point_in_time_recovery_enabled = var.database_pitr_enabled
+      transaction_log_retention_days = var.database_transaction_log_retention_days
     }
 
     ip_configuration {
