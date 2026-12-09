@@ -48,9 +48,23 @@ langfuse_chart_version = "1.5.14"
 #        (the pods keep running; the helm upgrade recreates the StatefulSet and adopts them)
 #   Skipping step 2 makes the helm upgrade fail with "spec: Forbidden: updates to statefulset
 #   spec for fields other than ...".
+#
+# - zookeeper: the chart defaults ZooKeeper to heapSize 1024 (MB) inside the "micro"
+#   resources preset (384Mi limit), so the JVM outgrows its container. By Dec 2026 the pods
+#   were OOMKilled every 15-40 minutes (1600+ restarts). Keep the heap at about half the
+#   memory limit so metaspace, threads and buffers also fit.
 additional_helm_values = [
   <<-EOT
   clickhouse:
+    zookeeper:
+      heapSize: 512
+      resources:
+        requests:
+          cpu: 250m
+          memory: 1Gi
+        limits:
+          cpu: 500m
+          memory: 1Gi
     logLevel: warning
     persistence:
       size: 32Gi
