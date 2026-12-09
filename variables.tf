@@ -68,6 +68,12 @@ variable "database_pitr_enabled" {
   default     = true
 }
 
+variable "database_transaction_log_retention_days" {
+  description = "Days of transaction logs kept for point-in-time recovery (Enterprise: 1-7, Enterprise Plus: 1-35)"
+  type        = number
+  default     = 7
+}
+
 variable "cache_tier" {
   description = "The service tier of the instance"
   type        = string
