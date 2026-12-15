@@ -192,6 +192,7 @@ module "langfuse" {
 | google_redis_instance.redis                 | resource |
 | google_storage_bucket.langfuse              | resource |
 | google_compute_managed_ssl_certificate.cert | resource |
+| google_compute_ssl_policy.this              | resource |
 | google_dns_managed_zone.zone                | resource |
 | google_dns_record_set.langfuse              | resource |
 | google_service_account.gke                  | resource |
@@ -228,6 +229,8 @@ module "langfuse" {
 | langfuse_chart_version              | Version of the Langfuse Helm chart to deploy                                                                                                                                                              | string       | "1.5.14"                |    no    |
 | additional_env                      | Additional environment variables to add to the Langfuse container. Supports both direct values and Kubernetes valueFrom references (secrets, configMaps). See examples/additional-env for usage examples. | list(object) | []                      |    no    |
 | create_dns_zone                     | Whether to create a Google Cloud DNS managed zone. Set to `false` if you manage DNS externally.                                                                                                           | bool         | true                    |    no    |
+| ssl_policy_min_tls_version          | Minimum TLS version the ingress load balancer accepts from clients. TLS 1.3 stays enabled. | string | "TLS_1_2" | no |
+| ssl_policy_profile                  | Cipher profile of the ingress SSL policy: COMPATIBLE, MODERN or RESTRICTED. A TLS_1_3 minimum requires RESTRICTED. | string | "MODERN" | no |
 
 ## Outputs
 

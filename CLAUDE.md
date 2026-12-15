@@ -55,7 +55,7 @@ Files are organized by GCP service domain:
 | `redis.tf` | Cloud Memorystore Redis with TLS and auth |
 | `storage.tf` | GCS bucket with Workload Identity IAM bindings |
 | `dns.tf` | Cloud DNS zone (optional) and A record pointing to ingress IP |
-| `tls.tf` | Google-managed SSL cert and HTTP→HTTPS FrontendConfig |
+| `tls.tf` | Google-managed SSL cert, SSL policy (TLS 1.2 minimum), and FrontendConfig (HTTP→HTTPS redirect, SSL policy) |
 | `secrets.tf` | Secret Manager secret for enterprise encryption key |
 | `langfuse.tf` | Helm release, Kubernetes namespace/secrets, service account |
 | `clickhouse.tf` | ClickHouse password generation |

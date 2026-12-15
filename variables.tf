@@ -166,3 +166,25 @@ variable "volume_utilization_alert_threshold" {
     error_message = "volume_utilization_alert_threshold must be between 0 and 1 (exclusive)."
   }
 }
+
+variable "ssl_policy_min_tls_version" {
+  description = "Minimum TLS version the ingress load balancer accepts from clients. TLS 1.3 stays enabled."
+  type        = string
+  default     = "TLS_1_2"
+
+  validation {
+    condition     = contains(["TLS_1_0", "TLS_1_1", "TLS_1_2", "TLS_1_3"], var.ssl_policy_min_tls_version)
+    error_message = "ssl_policy_min_tls_version must be one of TLS_1_0, TLS_1_1, TLS_1_2 or TLS_1_3."
+  }
+}
+
+variable "ssl_policy_profile" {
+  description = "Cipher profile of the ingress load balancer's SSL policy: COMPATIBLE, MODERN or RESTRICTED. A TLS_1_3 minimum requires RESTRICTED."
+  type        = string
+  default     = "MODERN"
+
+  validation {
+    condition     = contains(["COMPATIBLE", "MODERN", "RESTRICTED"], var.ssl_policy_profile)
+    error_message = "ssl_policy_profile must be one of COMPATIBLE, MODERN or RESTRICTED."
+  }
+}
